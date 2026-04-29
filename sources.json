@@ -1,0 +1,65 @@
+{
+  "금리_기준": [
+    {
+      "name": "한국은행 기준금리",
+      "url": "https://www.bok.or.kr/portal/singl/baseRate/list.do?menuNo=200656",
+      "selector": "table"
+    },
+    {
+      "name": "금융투자협회 채권시장",
+      "url": "https://www.kofiabond.or.kr/index.html",
+      "selector": "body"
+    }
+  ],
+  "부동산": [
+    {
+      "name": "부동산원 주택시장동향",
+      "url": "https://www.reb.or.kr/reb/cm/cntnts/cntntsView.do?mi=10016&cntntsId=1368",
+      "selector": "body"
+    },
+    {
+      "name": "KB부동산 시황",
+      "url": "https://kbland.kr/research/recentReport",
+      "selector": "body"
+    },
+    {
+      "name": "부동산 뉴스 - 연합인포맥스",
+      "url": "https://news.einfomax.co.kr/news/articleList.html?sc_area=A&view_type=sm&sc_word=%EB%B6%80%EB%8F%99%EC%82%B0+PF",
+      "selector": ".list-body"
+    }
+  ],
+  "인프라": [
+    {
+      "name": "기재부 보도자료",
+      "url": "https://www.moef.go.kr/nw/nes/listNesDtaView.do?searchBbsId=MOSFBBS_000000000028",
+      "selector": ".board-list"
+    },
+    {
+      "name": "국토부 보도자료",
+      "url": "https://www.molit.go.kr/USR/NEWS/m_71/lst.jsp",
+      "selector": "#cont_area"
+    },
+    {
+      "name": "인프라 뉴스 - 건설경제",
+      "url": "https://www.cnews.co.kr/uhtml/read.jsp?idxno=",
+      "selector": "body"
+    }
+  ],
+  "기업금융": [
+    {
+      "name": "금감원 보도자료",
+      "url": "https://www.fss.or.kr/fss/kr/bbs/list.jsp?url=/fss/kr/1223526186842&bbsid=1223526186842",
+      "selector": ".board_list"
+    },
+    {
+      "name": "금융투자협회 채권정보",
+      "url": "https://www.kofiabond.or.kr/index.html",
+      "selector": "body"
+    },
+    {
+      "name": "기업금융 뉴스 - 연합인포맥스",
+      "url": "https://news.einfomax.co.kr/news/articleList.html?sc_area=A&view_type=sm&sc_word=%ED%9A%8C%EC%82%AC%EC%B1%84",
+      "selector": ".list-body"
+    }
+  ]
+}
