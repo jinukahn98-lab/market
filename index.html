@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>시황 대시보드</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      padding: 32px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    #last-updated {
+      font-size: 13px;
+      color: #888;
+    }
+
+    .grid-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 10px;
+    }
+
+    th {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      background: #fff;
+      border-radius: 8px;
+      text-align: center;
+      color: #555;
+      letter-spacing: 0.5px;
+    }
+
+    th.sector-header {
+      background: #1a1a2e;
+      color: #fff;
+    }
+
+    .cell {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      vertical-align: top;
+      min-width: 200px;
+      border-top: 4px solid transparent;
+    }
+
+    .cell:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    .cell.grade-호황 { border-top-color: #22c55e; }
+    .cell.grade-중립 { border-top-color: #f59e0b; }
+    .cell.grade-위축 { border-top-color: #ef4444; }
+    .cell.grade-empty { border-top-color: #d1d5db; }
+
+    .cell-grade {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .grade-호황 .cell-grade { background: #dcfce7; color: #15803d; }
+    .grade-중립 .cell-grade { background: #fef9c3; color: #92400e; }
+    .grade-위축 .cell-grade { background: #fee2e2; color: #b91c1c; }
+    .grade-empty .cell-grade { background: #f3f4f6; color: #9ca3af; }
+
+    .cell-summary {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #374151;
+      min-height: 48px;
+    }
+
+    .cell-summary.empty {
+      color: #c0c0c0;
+      font-style: italic;
+    }
+
+    .cell-indicators {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .indicator-tag {
+      font-size: 11px;
+      background: #f3f4f6;
+      color: #555;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .cell-date {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #bbb;
+      text-align: right;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px;
+      width: 480px;
+      max-width: 90vw;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .modal-section {
+      margin-bottom: 18px;
+    }
+
+    .modal-section label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+
+    .modal-section textarea,
+    .modal-section input,
+    .modal-section select {
+      width: 100%;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #1a1a2e;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .modal-section textarea:focus,
+    .modal-section input:focus,
+    .modal-section select:focus {
+      border-color: #6366f1;
+    }
+
+    .modal-section textarea { resize: vertical; min-height: 80px; }
+
+    .indicator-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .indicator-item label {
+      font-size: 11px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-save {
+      background: #1a1a2e;
+      color: #fff;
+    }
+
+    .btn-save:hover { background: #2d2d4e; }
+
+    .btn-cancel {
+      background: #f3f4f6;
+      color: #555;
+    }
+
+    .btn-cancel:hover { background: #e5e7eb; }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: #aaa;
+      cursor: pointer;
+      padding: 4px 8px;
+      font-weight: 400;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-호황 { background: #22c55e; }
+    .dot-중립 { background: #f59e0b; }
+    .dot-위축 { background: #ef4444; }
+    .dot-empty { background: #d1d5db; }
+
+    .save-toast {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      background: #1a1a2e;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 200;
+    }
+
+    .save-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>시황 대시보드</h1>
+  <span id="last-updated"></span>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot dot-호황"></div> 호황</div>
+  <div class="legend-item"><div class="legend-dot dot-중립"></div> 중립</div>
+  <div class="legend-item"><div class="legend-dot dot-위축"></div> 위축</div>
+  <div class="legend-item"><div class="legend-dot dot-empty"></div> 미입력</div>
+</div>
+
+<div class="grid-wrapper">
+  <table id="dashboard-table"></table>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div class="modal-title" id="modal-title"></div>
+
+    <div class="modal-section">
+      <label>시황 등급</label>
+      <select id="edit-grade">
+        <option value="호황">호황</option>
+        <option value="중립">중립</option>
+        <option value="위축">위축</option>
+      </select>
+    </div>
+
+    <div class="modal-section">
+      <label>시황 요약</label>
+      <textarea id="edit-summary" placeholder="현재 시황을 간략히 서술하세요"></textarea>
+    </div>
+
+    <div class="modal-section">
+      <label>주요 지표</label>
+      <div class="indicator-row">
+        <div class="indicator-item">
+          <label>금리</label>
+          <input id="edit-rate" type="text" placeholder="예: 5~7%">
+        </div>
+        <div class="indicator-item">
+          <label>LTV</label>
+          <input id="edit-ltv" type="text" placeholder="예: 60~70%">
+        </div>
+        <div class="indicator-item">
+          <label>만기</label>
+          <input id="edit-tenor" type="text" placeholder="예: 12~24M">
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <label>비고</label>
+      <textarea id="edit-notes" placeholder="추가 메모"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" id="btn-cancel">취소</button>
+      <button class="btn-save" id="btn-save">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="save-toast" id="save-toast">저장되었습니다</div>
+
+<script>
+  const SECTORS = ['부동산', '인프라', '기업금융'];
+  const STRUCTURES = ['선순위', '메자닌', '지분'];
+
+  let db = null;
+  let editingKey = null;
+
+  async function loadDB() {
+    const res = await fetch('market_status.json?_=' + Date.now());
+    db = await res.json();
+    render();
+  }
+
+  function getCell(sector, structure) {
+    const key = `${sector}-${structure}`;
+    return db.cells[key] || null;
+  }
+
+  function gradeClass(cell) {
+    if (!cell || !cell.summary) return 'grade-empty';
+    return `grade-${cell.grade}`;
+  }
+
+  function render() {
+    document.getElementById('last-updated').textContent = `최종 업데이트: ${db.last_updated}`;
+
+    const table = document.getElementById('dashboard-table');
+    let html = '<thead><tr><th class="sector-header"></th>';
+    STRUCTURES.forEach(s => { html += `<th>${s}</th>`; });
+    html += '</tr></thead><tbody>';
+
+    SECTORS.forEach(sector => {
+      html += `<tr><th class="sector-header">${sector}</th>`;
+      STRUCTURES.forEach(structure => {
+        const key = `${sector}-${structure}`;
+        const cell = db.cells[key];
+        const gc = gradeClass(cell);
+        const grade = cell ? cell.grade : '미입력';
+        const summary = cell && cell.summary ? cell.summary : '클릭하여 시황 입력';
+        const summaryClass = cell && cell.summary ? '' : 'empty';
+
+        let indicators = '';
+        if (cell && cell.indicators) {
+          ['금리', 'LTV', '만기'].forEach(label => {
+            const val = cell.indicators[label];
+            if (val) indicators += `<span class="indicator-tag">${label} ${val}</span>`;
+          });
+        }
+
+        const date = cell ? cell.updated : '';
+
+        html += `
+          <td class="cell ${gc}" onclick="openModal('${key}')">
+            <span class="cell-grade">${grade}</span>
+            <div class="cell-summary ${summaryClass}">${summary}</div>
+            ${indicators ? `<div class="cell-indicators">${indicators}</div>` : ''}
+            ${date ? `<div class="cell-date">${date}</div>` : ''}
+          </td>`;
+      });
+      html += '</tr>';
+    });
+
+    html += '</tbody>';
+    table.innerHTML = html;
+  }
+
+  function openModal(key) {
+    editingKey = key;
+    const cell = db.cells[key];
+    const [sector, structure] = key.split('-');
+
+    document.getElementById('modal-title').textContent = `${sector} · ${structure}`;
+    document.getElementById('edit-grade').value = cell ? cell.grade : '중립';
+    document.getElementById('edit-summary').value = cell ? cell.summary : '';
+    document.getElementById('edit-notes').value = cell ? cell.notes : '';
+
+    const ind = cell && cell.indicators ? cell.indicators : {};
+    document.getElementById('edit-rate').value = ind['금리'] || '';
+    document.getElementById('edit-ltv').value = ind['LTV'] || '';
+    document.getElementById('edit-tenor').value = ind['만기'] || '';
+
+    document.getElementById('modal-overlay').classList.add('active');
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('active');
+    editingKey = null;
+  }
+
+  function saveCell() {
+    if (!editingKey) return;
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    db.cells[editingKey] = {
+      ...db.cells[editingKey],
+      grade: document.getElementById('edit-grade').value,
+      summary: document.getElementById('edit-summary').value,
+      indicators: {
+        '금리': document.getElementById('edit-rate').value,
+        'LTV': document.getElementById('edit-ltv').value,
+        '만기': document.getElementById('edit-tenor').value
+      },
+      notes: document.getElementById('edit-notes').value,
+      updated: today
+    };
+
+    db.last_updated = today;
+
+    // JSON 다운로드로 저장 (서버 없는 환경)
+    downloadJSON();
+    closeModal();
+    render();
+    showToast();
+  }
+
+  function downloadJSON() {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'market_status.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function showToast() {
+    const toast = document.getElementById('save-toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  document.getElementById('modal-close').onclick = closeModal;
+  document.getElementById('btn-cancel').onclick = closeModal;
+  document.getElementById('btn-save').onclick = saveCell;
+  document.getElementById('modal-overlay').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  });
+
+  loadDB();
+</script>
+</body>
+</html>

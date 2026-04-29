@@ -1,0 +1,122 @@
+{
+  "last_updated": "2026-04-29",
+  "cells": {
+    "부동산-선순위": {
+      "sector": "부동산",
+      "structure": "선순위",
+      "grade": "중립",
+      "summary": "",
+      "indicators": {
+        "금리": "",
+        "LTV": "",
+        "만기": ""
+      },
+      "notes": "",
+      "updated": "2026-04-29"
+    },
+    "부동산-메자닌": {
+      "sector": "부동산",
+      "structure": "메자닌",
+      "grade": "중립",
+      "summary": "",
+      "indicators": {
+        "금리": "",
+        "LTV": "",
+        "만기": ""
+      },
+      "notes": "",
+      "updated": "2026-04-29"
+    },
+    "부동산-지분": {
+      "sector": "부동산",
+      "structure": "지분",
+      "grade": "중립",
+      "summary": "",
+      "indicators": {
+        "금리": "",
+        "LTV": "",
+        "만기": ""
+      },
+      "notes": "",
+      "updated": "2026-04-29"
+    },
+    "인프라-선순위": {
+      "sector": "인프라",
+      "structure": "선순위",
+      "grade": "중립",
+      "summary": "",
+      "indicators": {
+        "금리": "",
+        "LTV": "",
+        "만기": ""
+      },
+      "notes": "",
+      "updated": "2026-04-29"
+    },
+    "인프라-메자닌": {
+      "sector": "인프라",
+      "structure": "메자닌",
+      "grade": "중립",
+      "summary": "",
+      "indicators": {
+        "금리": "",
+        "LTV": "",
+        "만기": ""
+      },
+      "notes": "",
+      "updated": "2026-04-29"
+    },
+    "인프라-지분": {
+      "sector": "인프라",
+      "structure": "지분",
+      "grade": "중립",
+      "summary": "",
+      "indicators": {
+        "금리": "",
+        "LTV": "",
+        "만기": ""
+      },
+      "notes": "",
+      "updated": "2026-04-29"
+    },
+    "기업금융-선순위": {
+      "sector": "기업금융",
+      "structure": "선순위",
+      "grade": "중립",
+      "summary": "",
+      "indicators": {
+        "금리": "",
+        "LTV": "",
+        "만기": ""
+      },
+      "notes": "",
+      "updated": "2026-04-29"
+    },
+    "기업금융-메자닌": {
+      "sector": "기업금융",
+      "structure": "메자닌",
+      "grade": "중립",
+      "summary": "",
+      "indicators": {
+        "금리": "",
+        "LTV": "",
+        "만기": ""
+      },
+      "notes": "",
+      "updated": "2026-04-29"
+    },
+    "기업금융-지분": {
+      "sector": "기업금융",
+      "structure": "지분",
+      "grade": "중립",
+      "summary": "",
+      "indicators": {
+        "금리": "",
+        "LTV": "",
+        "만기": ""
+      },
+      "notes": "",
+      "updated": "2026-04-29"
+    }
+  }
+}
